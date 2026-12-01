@@ -9,14 +9,16 @@
 // drops the coin for good.
 //
 // Launch filter (my own cut): the creator must not have sold, the creator's own
-// buy in the create slot must be small, only a handful of other wallets may have
-// piled in yet (a launch bundled by many wallets in its first slots is a dump
-// waiting to happen), real SOL must already be meaningful, and the price must
-// not have already run away from its create price.
+// buy in the create slot must be at most 1 SOL, one or two other wallets must
+// have piled in already (a launch bundled by many wallets in its first slots is
+// a dump waiting to happen, and a launch nobody else touched is usually dead),
+// real SOL must already be meaningful, and the price must not have already run
+// away from its create price. Entries are decided from 1 slot after creation —
+// the create slot itself is left alone — up to 3 slots after it.
 //
-// Exits: take profit at +15%, stop loss at -12%, a hard time limit of 10 slots,
+// Exits: take profit at +10%, stop loss at -8%, a hard time limit of 10 slots,
 // and an instant exit when the creator sells while a position is held. One buy
-// per coin, never averaged down.
+// of 0.05 SOL per coin, never averaged down.
 //
 // Deterministic by construction: no clock, no environment reads, no randomness;
 // iteration only over insertion-ordered maps fed by the batch stream.
@@ -66,21 +68,21 @@ export interface Params {
 }
 
 export const DEFAULT_PARAMS: Params = {
-  minAgeSlots: 0,
-  maxAgeSlots: 4,
-  stakeSol: 0.1,
+  minAgeSlots: 1,
+  maxAgeSlots: 3,
+  stakeSol: 0.05,
   minBuySol: 0.01,
   minRealSol: 0.3,
   maxRealSol: 30,
   minDevBuySol: 0,
-  maxDevBuySol: 2,
-  maxEarlyBuyers: 4,
-  minEarlyBuyers: 0,
+  maxDevBuySol: 1.0,
+  maxEarlyBuyers: 2,
+  minEarlyBuyers: 1,
   skipDevSold: true,
-  maxRunup: 1,
+  maxRunup: 10,
   buySlippageBps: 10_000,
-  takeProfit: 0.15,
-  stopLoss: 0.12,
+  takeProfit: 0.1,
+  stopLoss: 0.08,
   maxHoldSlots: 10,
   exitOnDevSell: true,
   fillTarget: 300,
